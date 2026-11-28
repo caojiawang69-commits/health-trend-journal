@@ -82,15 +82,15 @@ const PRESET_PROMPTS = [
 const DEMO_EVIDENCE_SAMPLE = {
   today: "2026-11-25",
   deviations: [
-    { date: "2026-11-23", metric: "sleepSeconds", reason: "低于个人 14 天基线 28%" },
-    { date: "2026-11-24", metric: "restingBpm", reason: "较基线抬升 +7 bpm" },
+    { date: "2026-11-23", metric: "sleepSeconds", reason: "低于个人 28 天基线 24%" },
+    { date: "2026-11-23", metric: "restingBpm", reason: "较 28 天基线 55 bpm 抬升 +12 bpm" },
   ],
   points: [
-    { date: "2026-11-21", steps: 8420, restingBpm: 59, sleepHours: 7.2 },
-    { date: "2026-11-22", steps: 7910, restingBpm: 58, sleepHours: 7.1 },
-    { date: "2026-11-23", steps: 12840, restingBpm: 65, sleepHours: 5.7 },
-    { date: "2026-11-24", steps: 14120, restingBpm: 67, sleepHours: 5.5 },
-    { date: "2026-11-25", steps: 11350, restingBpm: 66, sleepHours: 5.6 },
+    { date: "2026-11-20", steps: 8206, restingBpm: 57, sleepHours: 7.5 },
+    { date: "2026-11-21", steps: 9065, restingBpm: 58, sleepHours: 7.7 },
+    { date: "2026-11-22", steps: 12840, restingBpm: 65, sleepHours: 5.7 },
+    { date: "2026-11-23", steps: 14120, restingBpm: 67, sleepHours: 5.5 },
+    { date: "2026-11-24", steps: 11350, restingBpm: 66, sleepHours: 5.6 },
   ],
 };
 
@@ -113,10 +113,10 @@ function buildDemoAnalysis(modelId: string, prompt: string) {
       delayMs: 320,
       durationMs: 2450,
       tools: [
-        { step: 1, toolName: "read_period_evidence", args: '{"period":"week","end":"2026-11-25"}', summary: "检出近 3 天睡眠跌至 5.5–5.7h，静息心率抬升 +7 bpm" },
-        { step: 2, toolName: "get_wellness_range", args: '{"from":"2026-11-18","to":"2026-11-25"}', summary: "对比前一周基线：步数激增 48%，交感神经恢复滞后" },
+        { step: 1, toolName: "read_period_evidence", args: '{"period":"week","end":"2026-11-24"}', summary: "检出近 3 天睡眠跌至 5.5–5.7h，静息心率较基线 55 bpm 抬升 +10~12 bpm" },
+        { step: 2, toolName: "get_wellness_range", args: '{"from":"2026-11-18","to":"2026-11-24"}', summary: "对比前一周基线：步数高出约 70%，交感神经恢复滞后" },
       ],
-      content: `① 已标注异常定位：11-23 至 11-25 睡眠压缩至 5.5–5.7h，静息心率升至 67 bpm。\n② 活动与节律归因：针对「${prompt.slice(0, 16)}...」，近 3 天活动量跃升伴随心率延迟回落，导致夜间副交感神经未能充分占优。\n③ 可执行建议：未来 48 小时降级为低强度拉伸或散步，睡前 3 小时避免高心率活动。`,
+      content: `① 已标注异常定位：11-22 至 11-24 睡眠压缩至 5.5–5.7h，静息心率升至 67 bpm。\n② 活动与节律归因：针对「${prompt.slice(0, 16)}...」，近 3 天活动量跃升伴随心率延迟回落，导致夜间副交感神经未能充分占优。\n③ 可执行建议：未来 48 小时降级为低强度拉伸或散步，睡前 3 小时避免高心率活动。`,
     };
   }
   if (lower.includes("gemini")) {
@@ -124,8 +124,8 @@ function buildDemoAnalysis(modelId: string, prompt: string) {
       delayMs: 180,
       durationMs: 1980,
       tools: [
-        { step: 1, toolName: "read_period_evidence", args: '{"period":"week","end":"2026-11-25"}', summary: "发现 11-23 至 11-25 连续 3 天负向睡眠偏差" },
-        { step: 2, toolName: "get_wellness_range", args: '{"from":"2026-11-15","to":"2026-11-25"}', summary: "返回 11 日对照明细，静息心率与睡眠时长呈负相关" },
+        { step: 1, toolName: "read_period_evidence", args: '{"period":"week","end":"2026-11-24"}', summary: "发现 11-22 至 11-24 连续 3 天负向睡眠偏差" },
+        { step: 2, toolName: "get_wellness_range", args: '{"from":"2026-11-15","to":"2026-11-24"}', summary: "返回 11 日对照明细，静息心率与睡眠时长呈负相关" },
       ],
       content: `① 已标注异常定位：近 3 天平均睡眠 5.6 小时（较基线下降 22%），静息心率连续高于 65 bpm。\n② 活动与节律归因：活动负荷激增与心率抬升高度重合，心血管系统处于累积疲劳期。\n③ 可执行建议：把高步数/跑量提前至 19:00 前，观察晨起静息心率是否回落至 60 bpm 以下。`,
     };
@@ -134,10 +134,10 @@ function buildDemoAnalysis(modelId: string, prompt: string) {
     delayMs: 240,
     durationMs: 2150,
     tools: [
-      { step: 1, toolName: "read_period_evidence", args: '{"period":"week","end":"2026-11-25"}', summary: "定位到 11-23/24/25 异常睡眠与心率区间" },
-      { step: 2, toolName: "get_wellness_range", args: '{"from":"2026-11-19","to":"2026-11-25"}', summary: "返回 7 天对照组明细，确认负荷突变" },
+      { step: 1, toolName: "read_period_evidence", args: '{"period":"week","end":"2026-11-24"}', summary: "定位到 11-22/23/24 异常睡眠与心率区间" },
+      { step: 2, toolName: "get_wellness_range", args: '{"from":"2026-11-19","to":"2026-11-24"}', summary: "返回 7 天对照组明细，确认负荷突变" },
     ],
-    content: `① 已标注异常定位：近 3 日静息心率较前期基线抬升 +7~9 bpm，睡眠结构明显受压。\n② 活动与节律归因：连续高步数负荷导致睡前交感神经持续活跃，深度恢复窗口缩短。\n③ 可执行建议：今明两晚提前 30 分钟入睡，暂停高强度训练 2 天待 RHR 回落。`,
+    content: `① 已标注异常定位：近 3 日静息心率较前期基线抬升 +10~12 bpm，睡眠结构明显受压。\n② 活动与节律归因：连续高步数负荷导致睡前交感神经持续活跃，深度恢复窗口缩短。\n③ 可执行建议：今明两晚提前 30 分钟入睡，暂停高强度训练 2 天待 RHR 回落。`,
   };
 }
 
@@ -161,6 +161,7 @@ export function ArenaPanel({ forceDemo }: { forceDemo?: boolean } = {}) {
   const [globalError, setGlobalError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const demoTimersRef = useRef<number[]>([]);
+  const handleRunArenaRef = useRef<(() => void) | null>(null);
 
   const [evidenceText, setEvidenceText] = useState("");
   const [loadingEvidence, setLoadingEvidence] = useState(false);
@@ -180,7 +181,9 @@ export function ArenaPanel({ forceDemo }: { forceDemo?: boolean } = {}) {
 
     if (forceDemo) {
       setIsDemoMode(true);
-      return;
+      // 公开演示：进页面就自动跑一次，访客直接看到三路模型查数→交叉验证→结论的全过程
+      const t = window.setTimeout(() => handleRunArenaRef.current?.(), 700);
+      return () => { window.clearTimeout(t); clearDemoTimers(); };
     }
 
     fetch("/api/arena")
@@ -393,6 +396,8 @@ export function ArenaPanel({ forceDemo }: { forceDemo?: boolean } = {}) {
       setIsRunning(false);
     }
   };
+
+  handleRunArenaRef.current = () => handleRunArena();
 
   const handleBuildEvidence = async () => {
     setLoadingEvidence(true);

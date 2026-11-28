@@ -10,7 +10,9 @@ export function exampleTrends(range:TrendRange):TrendPayload{
  const points:TrendPoint[]=[];
  for(let i=0;i<Math.max(days+28,56);i++){
   const date=shiftDay(today,-i-1);
-  if(i%13===0||i%49>45)continue;
+  // 演示用的一段「连续高负荷」：11-22 至 11-24 步数激增、睡眠压缩、静息心率抬升，供三模型工作台分析
+  const spike=[{steps:11350,sleep:5.6,resting:66},{steps:14120,sleep:5.5,resting:67},{steps:12840,sleep:5.7,resting:65}][i];
+  if(!spike&&(i%13===0||i%49>45))continue;
   const season=Math.sin(i/60),wave=Math.sin(i*0.67);
   const hrv=i%11===0?null:Math.round(52+7*season+4*wave-(i%41===5?19:0));
   const sleep=7.2+0.4*season+0.55*wave,steps=Math.round(7300+900*season+1900*wave+(i%37===7?8500:0));
@@ -20,6 +22,7 @@ export function exampleTrends(range:TrendRange):TrendPayload{
    sleepScore:Math.round(82+5*season+8*wave),resting:Math.round(56-3*season+2*wave),heartMin:Math.round(48-3*season+2*wave),heartMax:Math.round(137+16*wave),
    stepGoal:8500,distance:steps*0.00075,floors:Math.max(0,Math.round(5+2*season+4*wave)),
    intensity:Math.max(0,Math.round(18+6*season+22*wave)),calories:activeCalories+restCalories,activeCalories,restCalories,stress:Math.round(32-3*season+7*wave)};
+  if(spike)Object.assign(values,{...spike,hrv:42+i,deep:0.9,rem:1.1,light:spike.sleep-2,awake:0.6,sleepScore:61+i*2,heartMin:57,distance:spike.steps*0.00075,stress:46,intensity:58});
   const point={...emptyTrendPoint(date),observed:1,...values};
   for(const m of metricIds)point[`${m}Count`]=values[m]===null?0:1;
   points.push(point);
